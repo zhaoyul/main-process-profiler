@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Electron 主进程 Profiling 演示</title>
+    <style>
+      body { font: 14px/1.4 -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica, Arial, sans-serif; padding: 24px; color: #1f2937; }
+      h1 { font-size: 18px; margin: 0 0 16px; }
+      .row { margin: 12px 0; }
+      button { padding: 8px 12px; margin-right: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; cursor: pointer; }
+      code { background: #f1f5f9; padding: 2px 4px; border-radius: 4px; }
+      .log { white-space: pre-wrap; background: #f8fafc; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; min-height: 80px; }
+    </style>
+  </head>
+  <body>
+    <h1>Electron 主进程 Profiling 演示</h1>
+    <p>
+      演示如何触发主进程上的同步 CPU 任务并生成 <code>.cpuprofile</code>。
+      建议配合 <code>--inspect</code> 或 <code>--inspect-brk</code> 通过 Chrome DevTools 观察主进程。
+    </p>
+
+    <div class="row">
+      <button id="btn-cpu">阻塞主进程 CPU 2s</button>
+      <button id="btn-profile">生成 1.5s CPU 剖析文件</button>
+    </div>
+
+    <div class="row">
+      <div class="log" id="log"></div>
+    </div>
+
+    <script>
+      const logEl = document.getElementById('log');
+      const log = (msg) => { logEl.textContent = `${new Date().toLocaleTimeString()}\n${msg}\n\n` + logEl.textContent; };
+
+      document.getElementById('btn-cpu').addEventListener('click', async () => {
+        log('开始同步 CPU 计算 (2s)… 主进程将短暂无响应');
+        const res = await window.api.burnCPU(2000);
+        log(`完成：耗时 ${res.tookMs} ms`);
+      });
+
+      document.getElementById('btn-profile').addEventListener('click', async () => {
+        log('开始 programmatic CPU profiling (1.5s)…');
+        const res = await window.api.profileCPU(1500, 'button-triggered');
+        if (res.ok) log(`已写入剖析文件：${res.file}`);
+        else log(`失败：${res.error}`);
+      });
+    </script>
+  </body>
+  </html>
+

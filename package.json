@@ -1,0 +1,22 @@
+{
+  "name": "main-process-profiler",
+  "version": "0.1.0",
+  "private": true,
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "start:inspect": "electron --inspect=9229 .",
+    "start:inspect-brk": "electron --inspect-brk=9229 .",
+    "start:prof": "electron --js-flags='--prof' .",
+    "prof:process": "node --prof-process ./isolate-*.log > v8-processed.txt",
+    "profile:demo": "PROFILE_MAIN=1 electron ."
+  },
+  "devDependencies": {
+    "electron": "^31.0.0"
+  },
+  "dependencies": {
+    "v8-profiler-next": "^1.9.0"
+  }
+}
+
